@@ -49,7 +49,9 @@ def default_tuning(kind: str, p: Truck) -> Tuning:
     """The tuning of the filter `kind` ("linear", "tube" or "nonlinear") for the truck p, in
     x = (y, theta, phi_1, ..., phi_n). The filters, the scripts and the tests use it unless they
     are given another."""
-    # TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter
+    # TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter 
+    if kind == "linear":
+        return Tuning(20, np.eye(3), np.eye(1))
     raise NotImplementedError('TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter')
 
 
@@ -85,11 +87,32 @@ def linear_setup(
     tuning = default_tuning("linear", p) if tuning is None else tuning
     (A, B), (C, c0) = discrete_linear_model(p, d, ds), linear_corners(p)
     # TODO: X: linear corner rows within width / 2 - margin, and |theta|, |phi_i| <= LIN_LIM
-    raise NotImplementedError('TODO: X: linear corner rows within width / 2 - margin, and |theta|, |phi_i| <= LIN_LIM')
+    H = np.vstack([
+        C,
+        -C,
+        [0, 1, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+        [0, 0, -1]
+    ])
+
+    h = np.concatenate([
+        width / 2 - margin - c0,
+        width / 2 - margin + c0,
+        [LIN_LIM, LIN_LIM, LIN_LIM, LIN_LIM]
+    ])
+
+    X = Polyhedron.from_Hrep(H, h)
     K = lqr(A, B, tuning.Q, tuning.R)
     # TODO: Xf: maximal invariant set of A + B K in X and |K x| <= u_max
-    raise NotImplementedError('TODO: Xf: maximal invariant set of A + B K in X and |K x| <= u_max')
+    Hf = np.vstack([H, K, -K])
+    hf = np.concatenate([h, [p.u_max, p.u_max]])
 
+    X_K = Polyhedron.from_Hrep(Hf, hf)
+
+    Xf = max_invariant_set(A + B @ K, X_K)
+
+    return LinearSetup(A, B, K, X, Xf)
 
 def lqr(A: np.ndarray, B: np.ndarray, Q: np.ndarray, R: np.ndarray) -> np.ndarray:
     """LQR gain, u = K x."""
