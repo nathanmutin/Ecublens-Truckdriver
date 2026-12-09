@@ -51,7 +51,7 @@ def default_tuning(kind: str, p: Truck) -> Tuning:
     are given another."""
     # TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter 
     if kind == "linear":
-        return Tuning(20, np.eye(3), np.eye(1))
+        return Tuning(30, np.diag([1, 100, 100]), np.eye(1))
     raise NotImplementedError('TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter')
 
 
@@ -255,10 +255,20 @@ class LinearFilter:
         nx, km = len(lin.A), p.u_max
         X, U = cp.Variable((N + 1, nx), name="x"), cp.Variable((N, 1), name="u")
         x0, u_D = cp.Parameter(nx, name="x0"), cp.Parameter(name="u_D")
-        # TODO: constraints: x_0, the linear dynamics, x_k in X (k >= 1), x_N in Xf, |u_k| <= u_max
-        raise NotImplementedError('TODO: constraints: x_0, the linear dynamics, x_k in X (k >= 1), x_N in Xf, |u_k| <= u_max')
-        # TODO: cost: (u_0 - u_D)^2 + EPS * sum_k u_k^2
-        raise NotImplementedError('TODO: cost: (u_0 - u_D)^2 + EPS * sum_k u_k^2')
+        #constraints: x_0, the linear dynamics, x_k in X (k >= 1), x_N in Xf, |u_k| <= u_max
+        constraints = []
+        constraints = [X[0] == x0]
+
+        for k in range(N):
+            constraints += [X[k+1] == lin.A @ X[k] + lin.B @ U[k], U[k] <= km, U[k] >= -km]
+
+        for k in range(1, N):
+            constraints += [lin.X.A @ X[k] <= lin.X.b]
+
+        constraints += [lin.Xf.A @ X[N] <= lin.Xf.b]
+        #cost: (u_0 - u_D)^2 + EPS * sum_k u_k^2
+        cost = cp.square(U[0, 0] - u_D)
+        cost += EPS * cp.sum_squares(U)
         self.U, self.x0, self.u_D = U, x0, u_D
         self.problem = cp.Problem(cp.Minimize(cost), constraints)
 
