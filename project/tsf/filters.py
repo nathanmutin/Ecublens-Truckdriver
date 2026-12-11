@@ -52,9 +52,12 @@ def default_tuning(kind: str, p: Truck) -> Tuning:
     # TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter 
     if kind == "linear":
         return Tuning(30, np.diag([1, 100, 100]), np.eye(1))
-    if kind == "tube":
+    elif kind == "tube":
         return Tuning(40, np.diag([0.01, 1, 1]), np.eye(1), np.deg2rad(20))
-    raise NotImplementedError
+    elif kind == "nonlinear":
+        return Tuning(60, np.diag([1, 100, 100]), np.eye(1), np.deg2rad(15.))
+
+    raise ValueError(f"Unknown filter kind: {kind}")
 
 @dataclass
 class Plan:
@@ -169,8 +172,12 @@ def nonlinear_setup(
     tuning = default_tuning("nonlinear", p) if tuning is None else tuning
     A, B, X, W = robust_constraints(p, width, d, ds, margin, cast(float, tuning.angle_lim))
     K = lqr(A, B, tuning.Q, tuning.R)
-    # TODO: Xf: maximal robust invariant set of A + B K in X and |K x| <= u_max, errors in W
-    raise NotImplementedError('TODO: Xf: maximal robust invariant set of A + B K in X and |K x| <= u_max, errors in W')
+    
+    # Xf: maximal robust invariant set of A + B K, errors in W, x in X, x in {|K x| <= u_max}
+    X_K = Polyhedron.from_Hrep(np.vstack([X.A, K, -K]), np.concatenate([X.b, [p.u_max, p.u_max]]))
+    Xf = max_robust_invariant_set(A + B @ K, X_K, W)
+
+    return LinearSetup(A, B, K, X, Xf)
 
 
 def invariance_violation(
@@ -384,9 +391,20 @@ class NonlinearFilter:
             (X, U), (x0, u_D, theta_a, s) = variables, params
             xN = sc.concat([s * X[N, :1], X[N, 1:2] - theta_a, X[N, 2:]])  # x_N in the coordinates of Xf
             # TODO: eq: x_0 and the exact dynamics (step); ineq: corners within the walls (walls), xN in Xf
-            raise NotImplementedError('TODO: eq: x_0 and the exact dynamics (step); ineq: corners within the walls (walls), xN in Xf')
+            eq = [
+                X[0] - x0,
+                (X[1:] - sc.vmap(step, N)(X[:-1], U)).vec()
+                ]
+            
+            # No need to include phi_bounds and u_max in ProblemSpec directly
+            ineq = [
+                sc.bounded(Xf.A @ xN, hi=Xf.b),
+                sc.bounded(sc.vmap(walls, N)(X[1:]).vec(), lo=-half, hi=half),  # any number of corners
+                ]
+            
             # TODO: cost: (u_0 - u_D)^2 + EPS * sum_k u_k^2
-            raise NotImplementedError('TODO: cost: (u_0 - u_D)^2 + EPS * sum_k u_k^2')
+            cost = (U[0] - u_D)**2 + EPS * sc.sumsqr(U)
+            
             lb, ub = (sc.const(-phi_bounds), sc.const(-km)), (sc.const(phi_bounds), sc.const(km))
             return sc.ProblemSpec(minimize=cost, eq=tuple(eq), ineq=tuple(ineq), lb=lb, ub=ub)
 
