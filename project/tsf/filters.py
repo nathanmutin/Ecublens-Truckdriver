@@ -305,7 +305,7 @@ class TubeFilter:
         Z, V = cp.Variable((N + 1, nx), name="z"), cp.Variable((N, 1), name="v")
         x0, u_D = cp.Parameter(nx, name="x0"), cp.Parameter(name="u_D")
         # TODO: applied input u_0 = v_0 + K_e (x_0 - z_0)
-        constraints = [tube.E.A @ (x0 - Z[0]) <= tube.E.b,]
+        constraints = [tube.E.A @ (x0 - Z[0]) <= tube.E.b]
         for k in range(N):
             constraints += [Z[k + 1] == tube.A @ Z[k] + tube.B @ V[k], tube.X_tilde.A @ Z[k] <= tube.X_tilde.b, V[k] <= tube.u_tilde, V[k] >= -tube.u_tilde]
         constraints += [tube.Xf_tilde.A @ Z[N] <= tube.Xf_tilde.b]
