@@ -76,8 +76,7 @@ def tighten(P: Polyhedron, S: Polyhedron) -> Polyhedron:
     """Pontryagin difference P ⊖ S by tightening each right-hand side with the support of S
     (one support function per row)."""
     # TODO: Pontryagin difference P - S, one support function (lp_max) per row
-    raise NotImplementedError('TODO: Pontryagin difference P - S, one support function (lp_max) per row')
-
+    return Polyhedron.from_Hrep(P.A, P.b - np.array([lp_max(a, S.A, S.b) for a in P.A]))
 
 def is_invariant(P: Polyhedron, A_cl: np.ndarray, W: Polyhedron | None = None, tol: float = 1e-7) -> bool:
     """Exact LP test of A_cl P ⊕ W ⊆ P: max_{x in P} a_i^T A_cl x + h_W(a_i) <= b_i for every facet i."""

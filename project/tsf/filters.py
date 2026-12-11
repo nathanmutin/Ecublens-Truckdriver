@@ -52,8 +52,9 @@ def default_tuning(kind: str, p: Truck) -> Tuning:
     # TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter 
     if kind == "linear":
         return Tuning(30, np.diag([1, 100, 100]), np.eye(1))
-    raise NotImplementedError('TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter')
-
+    if kind == "tube":
+        return Tuning(40, np.diag([0.01, 1, 1]), np.eye(1), np.deg2rad(20))
+    raise NotImplementedError
 
 @dataclass
 class Plan:
@@ -230,8 +231,23 @@ def tube_setup(
     terminal = default_tuning("linear", p)
     K, K_e = lqr(A, B, terminal.Q, terminal.R), lqr(A, B, tuning.Q, tuning.R)
     # TODO: E (robust_error_set of A + B K_e in the directions of X and of +-K_e), X_tilde = X - E, u_tilde = u_max - max over e in E of |K_e e|, and Xf_tilde: maximal invariant set of A + B K in X_tilde and |K z| <= u_tilde
-    raise NotImplementedError('TODO: E (robust_error_set of A + B K_e in the directions of X and of +-K_e), X_tilde = X - E, u_tilde = u_max - max over e in E of |K_e e|, and Xf_tilde: maximal invariant set of A + B K in X_tilde and |K z| <= u_tilde')
+    A_cl = A + B@K_e
+    D = np.vstack([X.A, K_e, -K_e])
+    E = robust_error_set(A_cl, W, D)
+    X_tilde = tighten(X, E)
 
+    u_tilde = p.u_max - max(lp_max(K_e[0], E.A, E.b), lp_max(-K_e[0], E.A, E.b))
+
+    if X_tilde.is_empty or u_tilde <= 0:
+        raise ValueError("Empty tightened constraints")
+
+    Hf = np.vstack([X_tilde.A, K, -K])
+    hf = np.concatenate([X_tilde.b, [u_tilde, u_tilde]])
+
+    X_K = Polyhedron.from_Hrep(Hf, hf)
+    Xf_tilde = max_invariant_set(A + B @ K, X_K)
+
+    return TubeSetup(A, B, K, K_e, W, E, X_tilde, u_tilde, Xf_tilde)
 
 def align(theta: float) -> tuple[float, float]:
     """Heading theta_a in {..., -pi, 0, pi, ...} closest to theta, and s = cos(theta_a)."""
