@@ -262,17 +262,10 @@ def linearization_error(
     angles = np.linspace(-angle_lim, angle_lim, n)
     inputs = np.linspace(-p.u_max, p.u_max, n)
 
-    theta, phi, u = np.meshgrid(angles, angles, inputs)
-
-    theta = theta.ravel()
-    phi = phi.ravel()
-    u = u.ravel()
-
-    # States x = (py, theta, phi)
-    x = np.vstack([np.zeros_like(theta), theta, phi])
-
-    # Full states xfull = (px, py, theta, phi)
-    xfull = np.vstack([np.zeros_like(theta), x])
+    grid = np.meshgrid(*([angles] * (1 + len(p.trailers))), inputs, indexing="ij")
+    u = grid[-1].ravel()
+    x = np.vstack([np.zeros_like(u), *(g.ravel() for g in grid[:-1])])
+    xfull = np.vstack([np.zeros_like(u), x])
 
     # Dynamics linearization error
     x_true = advance(xfull, u, d, ds, p)[1:]

@@ -45,7 +45,6 @@ def max_robust_invariant_set(
         f_pre = np.array([f - lp_max(a, W.A, W.b) for a, f in zip(F_new, f_new)])
         cuts = [i for i in range(len(f_pre)) if lp_max(F_pre[i], O.A, O.b) > f_pre[i] + tol]
         if not cuts:
-            O.minHrep()
             return O
         F_new, f_new = F_pre[cuts], f_pre[cuts]
         O = Polyhedron.from_Hrep(np.vstack((O.A, F_new)), np.concatenate((O.b, f_new)))

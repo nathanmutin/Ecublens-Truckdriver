@@ -38,14 +38,14 @@ $
 
 === Eigenvalues of the linearized system
 
-$A_c$ is triangular, hence the spectrum of $A_c$ is composed of its diagonal entries ${0, -d/L_1}$. The corresponding eigenspaces are :
+$A_c$ is triangular, hence the eigenvalues of $A_c$ are $0$ (algebraic multiplicity two) and $-d/L_1$. The corresponding eigenspaces are:
 
 - $E_0 = "Span"{vec(1, 0, 0)}$ : the value of $p_y$ has no influence on the system dynamics which is invariant by translation
 
 - $E_(-d/L_1) = "Span"{vec(L_1, -1, 1)}$ : the component of $x$ along this axis will be exponentially damped or amplified
 
 When $Phi = 0$, the trailer heading remains constant.
-A nonzero heading causes lateral drift since $p_y' = d theta$.
+A nonzero heading causes lateral drift since $p_y' = d theta$. Thus the hitch mode is stable in forward motion, but the full state is not asymptotically stable.
 
 === Truck-trailer angle dynamics
 
@@ -367,9 +367,9 @@ forward to reduce the hitch angle before reversing again.
   ) <nonlinear-violation>
 
   The terminal set of Part 2 is the maximal invariant set of
-  the linear closed loop $x_(k+1) = (A + B K) x_k$: its
-  facets are tight, since states on its boundary are mapped
-  exactly onto its boundary by the linear model. The exact
+  the linear closed loop $x_(k+1) = (A + B K) x_k$: some
+  boundary states are mapped onto the boundary by the linear model,
+  leaving no margin for linearization errors. The exact
   kinematics add the linearization error $w_k$, which pushes
   some of these successors out of the set.
 
@@ -378,9 +378,10 @@ forward to reduce the hitch angle before reversing again.
   facet $a_j^top x <= b_j$ keeps a margin for the
   worst error, and the set lies inside
   $X inter {x : |K x| <= u_max}$, where $W$ was measured, so
-  the exact successor stays inside. The violation is even
-  negative, because $W$ is the worst error over the whole
-  angle box and not only at the states on each facet.
+  the exact successor stays inside provided the actual error belongs
+  to $W$. Since $W$ is estimated by sampling, this inclusion is
+  not a formal guarantee. The negative numerical violations indicate
+  a margin for the tested terminal sets.
 
 + The final tuning of the nonlinear filter is
 
@@ -413,11 +414,11 @@ forward to reduce the hitch angle before reversing again.
     $Q = upright("diag")(1, 100, 100)$, the set exists.
 
   - $Q = upright("diag")(1, 100, 100)$ performs better than
-    $Q = I$ from $N = 20$ on. With $Q = I$, the accepted angle
+    $Q = I$ from $N = 20$ onwards. With $Q = I$, the accepted angle
     even decreases from $33.8 degree$ at $N = 60$ to
     $32.3 degree$ at $N = 80$. IPOPT is a local solver and
-    fails to find plans that exist, so the measured angle is
-    only a lower bound on the feasible set.
+    may fail to find feasible plans even when they exist, so the measured angle is
+    only an estimate of the largest feasible initial hitch angle.
 
   We kept $N = 60$, which is a prediction distance of 15 m
   and the shortest tested horizon with a comfortable margin
@@ -489,18 +490,19 @@ forward to reduce the hitch angle before reversing again.
         [Max $|phi|$ (deg)], [Min wall margin (m)],
         [Median solve (ms)], [Max solve (ms)],
       ),
-      [constant], [linear], [safe], [14.75], [59], [0.467], [1.289], [29.25], [0.099], [3.32], [47.90],
-      [constant], [tube], [safe], [0.00], [0], [0.289], [1.185], [19.71], [1.236], [10.54], [222.29],
-      [constant], [nonlinear], [safe], [0.00], [0], [0.490], [1.267], [32.44], [0.098], [21.41], [72.89],
-      [weaving], [linear], [safe], [4.00], [16], [0.367], [1.497], [29.98], [0.113], [3.47], [23.67],
-      [weaving], [tube], [safe], [0.00], [0], [0.345], [1.329], [19.92], [0.516], [8.33], [44.54],
-      [weaving], [nonlinear], [safe], [0.00], [0], [0.497], [1.513], [35.12], [0.100], [19.33], [39.57],
-      [switching], [linear], [safe], [0.00], [0], [0.741], [1.998], [29.98], [0.119], [3.29], [6.19],
-      [switching], [tube], [safe], [0.00], [0], [0.980], [1.883], [19.92], [0.426], [7.79], [12.24],
-      [switching], [nonlinear], [safe], [0.00], [0], [1.364], [1.998], [35.48], [0.100], [17.61], [59.43],
+      [constant], [linear], [safe], [14.75], [59], [0.467], [1.289], [29.25], [0.099], [2.98], [42.48],
+      [constant], [tube], [safe], [0.00], [0], [0.289], [1.185], [19.71], [1.236], [7.09], [143.19],
+      [constant], [nonlinear], [safe], [0.00], [0], [0.490], [1.267], [32.44], [0.098], [17.66], [49.06],
+      [weaving], [linear], [safe], [4.00], [16], [0.367], [1.497], [29.98], [0.113], [3.35], [25.28],
+      [weaving], [tube], [safe], [0.00], [0], [0.345], [1.329], [19.92], [0.516], [7.32], [16.77],
+      [weaving], [nonlinear], [safe], [0.00], [0], [0.497], [1.513], [35.12], [0.100], [17.74], [66.63],
+      [switching], [linear], [safe], [0.00], [0], [0.741], [1.998], [29.98], [0.119], [5.19], [8.16],
+      [switching], [tube], [safe], [0.00], [0], [0.980], [1.883], [19.92], [0.426], [12.33], [18.50],
+      [switching], [nonlinear], [safe], [0.00], [0], [1.364], [1.998], [35.48], [0.100], [27.20], [45.51],
     )],
     caption: [Benchmark of the three filters on the three
-      scripted drivers.]
+      scripted drivers (recorded single-trailer run before the final
+      terminal-set numerical correction).]
   ) <benchmark-table>
 
   #figure(
@@ -527,7 +529,7 @@ forward to reduce the hitch angle before reversing again.
   least conservative: the hitch reaches $35.5 degree$ and the
   truck the 0.1 m margin, since it plans with the exact model
   and imposes the constraints at their true limits, without
-  any tightening. This is consistente with the hypothesis that
+  any tightening. This is consistent with the hypothesis that
   the corridor width limits the accepted angle.
 
   *Backup plan.* Only the linear filter needs its backup plan
@@ -535,17 +537,20 @@ forward to reduce the hitch angle before reversing again.
   driver), because its model is wrong at large angles. The tube
   filter is robust to the linearization error, and the
   nonlinear filter has no model error, so the shifted plan
-  should always remains feasible and both always find a new plan.
+  should remain feasible under the respective model assumptions. Both
+  filters found a new feasible plan at every step of the benchmark.
 
   *Changes to the steering.* The nonlinear filter changes the
   driver's steering most on average, for all three drivers
   (0.490, 0.497 and $1.364 u_max$, against at most 0.467, 0.367
-  and $0.980 u_max$ for the others). The cost only penalizes
-  the current deviation $(u_0 - u_D)^2$, so each filter lets
-  the driver's input through as long as a safe plan exists.
+  and $0.980 u_max$ for the others). The cost primarily penalizes
+  the current deviation $(u_0 - u_D)^2$, with a small quadratic
+  regularization of the planned inputs (weight $10^(-3)$).
+  Each filter therefore seeks to stay close to the driver's request
+  while maintaining a feasible plan.
   With the largest feasible set, the nonlinear filter lets the
-  hitch reach $30$ to $35 degree$. There, the only safe plans
-  left require full counter-steering over 6 to 8 m to
+  hitch reach $30$ to $35 degree$. There, the computed plans
+  use full counter-steering over 6 to 8 m to
   straighten the hitch, as the long saturated steering phases
   in @benchmark-constant to @benchmark-switching show. Its
   interventions are later, but longer and stronger. The tube
@@ -554,15 +559,15 @@ forward to reduce the hitch angle before reversing again.
   driving straight, with a constant intervention equal to the
   driver's request, $0.29 u_max$.
 
-+ We would put the nonlinear filter in a real truck. It is the
-  only filter that is both reliable and not conservative: it
++ We would put the nonlinear filter in a real truck. It offers the
+  best compromise between reliability and conservatism in our benchmarks: it
   never needed its backup plan, it leaves the driver the whole
   corridor and hitch angles up to $35 degree$, close to what can
   still be recovered, while the tube filter stops at
   $20 degree$ and stays more than 0.4 m from the walls. Its
-  largest solve time is the only concern, but at maximum
-  70  ms, it is still fast compared to the usual manoeuvre time
-  of a truck.
+  maximum observed solve time was 66.63 ms in the recorded
+  single-trailer benchmark. This does not establish that every
+  solve meets a real-time deadline.
 
   It has two weaknesses, which a real implementation should
   address. Its guarantee rests on the sampled bound $W$ and on
@@ -570,3 +575,79 @@ forward to reduce the hitch angle before reversing again.
   fail to find a plan, so the backup and braking logic must be
   kept. Its solve times must also be verified on the embedded
   hardware of the truck.
+
+= Bonus: Reversing with two trailers
+
+== Model extension and tuning
+
+The state is extended to $x = vec(p_y, theta, phi_1, phi_2)$.
+The nonlinear prediction model and corner constraints already
+support multiple trailers. The tuning matrices and the sampling
+of the linearization error are generalized to the number of
+trailers. The disturbance set $W$ is now constructed by sampling
+all three angles and the steering input.
+
+$ N = 120, quad Q = upright("diag")(1, 100, 100, 100),
+  quad R = 1, quad "angle_lim" = 5 degree. $
+
+The prediction distance is increased from 15 to 30 m to give
+both trailers more room to straighten. The smaller terminal
+angle limit reduces the sampled linearization error. This limit
+applies to the robust terminal-set construction, not to the
+entire nonlinear prediction. The tuning is validated below,
+without claiming optimality.
+
+== Terminal set invariance
+
+The maximum numerical violations under the exact dynamics are
+$-2.745 times 10^(-5)$ forward and $-6.934 times 10^(-5)$ in
+reverse. Both satisfy the tolerance of $10^(-7)$.
+The robust linear invariance tests also pass in both directions.
+Removing the final redundant-constraint reduction resolved a
+small numerical violation in the forward test. All 26 automated
+tests pass, including the three bonus tests. The sampled error
+bound and numerical checks do not constitute a formal proof.
+
+== Benchmark
+
+#figure(
+  text(size: 7pt)[#table(
+    columns: (auto, auto, auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    align: center,
+    table.header([Driver], [Filter], [Outcome], [Dist. (m)],
+      [Mean int.], [Max int.], [Max angle (deg)], [Wall (m)],
+      [Med. (ms)], [Max (ms)]),
+    [constant], [off], [jackknife], [6.33], [0], [0], [60.30], [2.641], [-], [-],
+    [constant], [nonlinear], [safe], [80.01], [0.739], [1.289], [40.06], [0.098], [70.63], [102.74],
+    [weaving], [off], [jackknife], [6.45], [0], [0], [60.26], [2.819], [-], [-],
+    [weaving], [nonlinear], [safe], [80.01], [0.725], [1.519], [40.43], [0.099], [70.83], [257.37],
+    [switching], [off], [jackknife], [4.08], [0], [0], [60.42], [2.526], [-], [-],
+    [switching], [nonlinear], [safe], [80.01], [1.338], [2.000], [41.26], [0.098], [73.54], [817.79],
+  )],
+  caption: [Two-trailer benchmark. Interventions are normalized by
+    $u_max$; wall denotes the minimum wall margin.],
+) <bonus-benchmark>
+
+Without a filter, all drivers jackknife before 7 m. With the
+nonlinear filter, all complete 80 m without crashing, failed
+solves or backup use. The largest observed absolute hitch angle
+is $41.26 degree$, and the minimum wall margins are close to
+0.1 m. The switching driver requires the strongest interventions.
+
+#figure(
+  image("../plots/benchmark2_constant_states.pdf", width: 75%),
+  caption: [Two trailers: constant driver.],
+)
+#figure(
+  image("../plots/benchmark2_weaving_states.pdf", width: 75%),
+  caption: [Two trailers: weaving driver.],
+)
+#figure(
+  image("../plots/benchmark2_switching_states.pdf", width: 75%),
+  caption: [Two trailers: switching driver.],
+)
+
+Median solve times are 70 to 74 ms, and the maximum reaches
+818 ms for the switching driver. The filter is effective in
+these simulations, but the higher computational cost is a
+limitation for real-time implementation.

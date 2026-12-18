@@ -49,13 +49,16 @@ def default_tuning(kind: str, p: Truck) -> Tuning:
     """The tuning of the filter `kind` ("linear", "tube" or "nonlinear") for the truck p, in
     x = (y, theta, phi_1, ..., phi_n). The filters, the scripts and the tests use it unless they
     are given another."""
-    # TODO: horizon N, LQR weights Q (3 x 3) and R (1 x 1), and angle_lim (tube and nonlinear filters) of each filter 
+    n = len(p.trailers)
+    Q = np.diag([1, 100] + [100] * n)
     if kind == "linear":
-        return Tuning(30, np.diag([1, 100, 100]), np.eye(1))
+        return Tuning(30, Q, np.eye(1))
     elif kind == "tube":
-        return Tuning(40, np.diag([0.01, 1, 1]), np.eye(1), np.deg2rad(20))
+        return Tuning(40, np.diag([0.01, 1] + [1] * n), np.eye(1), np.deg2rad(20))
     elif kind == "nonlinear":
-        return Tuning(60, np.diag([1, 100, 100]), np.eye(1), np.deg2rad(15.))
+        if n == 1:
+            return Tuning(60, Q, np.eye(1), np.deg2rad(15.))
+        return Tuning(120, Q, np.eye(1), np.deg2rad(5.))
 
     raise ValueError(f"Unknown filter kind: {kind}")
 
@@ -91,19 +94,12 @@ def linear_setup(
     tuning = default_tuning("linear", p) if tuning is None else tuning
     (A, B), (C, c0) = discrete_linear_model(p, d, ds), linear_corners(p)
     # TODO: X: linear corner rows within width / 2 - margin, and |theta|, |phi_i| <= LIN_LIM
-    H = np.vstack([
-        C,
-        -C,
-        [0, 1, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-        [0, 0, -1]
-    ])
-
+    angles = np.eye(len(A))[1:]
+    H = np.vstack([C, -C, np.stack([angles, -angles], axis=1).reshape(-1, len(A))])
     h = np.concatenate([
         width / 2 - margin - c0,
         width / 2 - margin + c0,
-        [LIN_LIM, LIN_LIM, LIN_LIM, LIN_LIM]
+        np.full(2 * len(angles), LIN_LIM),
     ])
 
     X = Polyhedron.from_Hrep(H, h)
@@ -154,7 +150,7 @@ def robust_constraints(
     heading = np.r_[0.0, np.ones(nx - 1)]
     W = Polyhedron.from_Hrep(np.vstack([np.eye(nx), -np.eye(nx), heading, -heading]), np.r_[w_max, w_max, 0.0, 0.0])
     half, angles = width / 2 - margin, np.eye(nx)[1:]
-    H = np.vstack([C, -C, angles, -angles])
+    H = np.vstack([C, -C, np.stack([angles, -angles], axis=1).reshape(-1, len(A))])
     X = Polyhedron.from_Hrep(H, np.concatenate([half - c0 - r_hi, half + c0 + r_lo, np.full(2 * (nx - 1), angle_lim)]))
     X.minHrep()
     return A, B, X, W
