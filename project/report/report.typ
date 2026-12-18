@@ -12,7 +12,11 @@
 
 = Model of the truck-trailer system
 
-#align(center, image("../figures/anatomy.svg", width: 60%))
+#figure(
+  image("../figures/anatomy.svg", width: 60%),
+  caption: [Top view of the truck and its trailer, with the
+    state $x = (p_y, theta, Phi)$ and the steering.]
+) <model-anatomy>
 
 The system is defined by the state vector $x = vec(p_y, theta, Phi) in RR^3$ and control $u in RR$ which follows the following non-linear equations:
 
@@ -52,7 +56,12 @@ $ Phi(s) = Phi_0 e^(-d/L_1 s) $
 Going forward, the angle reaches zero at a rate $-1/L_1 = -0.2222 " m"^(-1)$. Driving in reverse direction amplifies the angle at the same rate.
 Solving the non-linear equation, we obtain the same rate $-0.2222 " m"^(-1)$ forward and $+0.2221 " m"^(-1)$ reverse. The reverse rate deviates from the linear one; while increasing, the angle starts to move out of the small angle approximation.
 
-#align(center, image("outputs/1.1_growth.pdf", width: 50%))
+#figure(
+  image("outputs/1.1_growth.pdf", width: 50%),
+  caption: [Hitch angle of the full model over 10 m from
+    $Phi_0 = 1 degree$, forward and in reverse, on a
+    logarithmic scale.]
+) <model-growth>
 
 === Conclusion
 
@@ -83,10 +92,12 @@ The jackknife angle $Phi_J$ corresponds to the equilibrium at full lock, and the
 $ sin Phi_J - u_max (L_1 + M cos Phi_J) = 0 $
 
 Using Brent's method, we obtain a jackknife angle of
-45.05604156°, which agrees with the experimental value
-of 45.056042°.
+45.06°, which matches the experimental value.
 
-#align(center, image("outputs/1.2_equilibria.pdf", width: 50%))
+#figure(
+  image("outputs/1.2_equilibria.pdf", width: 50%),
+  caption: [Steady-state relationship between the steering and the hitch angle]
+)
 
 The largest absolute value of $Phi'$ at the end of the
 simulations is $1.24 times 10^(-9)$ deg/m, confirming
@@ -152,7 +163,7 @@ forward to reduce the hitch angle before reversing again.
   $x_0 = (0,0,phi)$ with $u_D = 0$.
 
   #figure(
-    image("outputs/2.1_accepted_angle.pdf", width: 80%),
+    image("outputs/2.1_accepted_angle.pdf", width: 60%),
     caption: [Accepted hitch angle as a function of the
       prediction horizon for both LQR weightings.]
   ) <linear-tuning>
@@ -256,20 +267,24 @@ forward to reduce the hitch angle before reversing again.
   We first increased the angle limit while keeping 
   the other parameters unchanged.
 
-  #table(
-    columns: (1fr, 1fr, 1fr, 1fr),
-    align: center,
-    table.header(
-      [Angle limit],
-      [Remaining steering],
-      [Tightened hitch bound],
-      [Accepted angle],
+  #figure(
+    table(
+      columns: (1fr, 1fr, 1fr, 1fr),
+      align: center,
+      table.header(
+        [Angle limit],
+        [Remaining steering],
+        [Tightened hitch bound],
+        [Accepted angle],
+      ),
+      [15°], [61.23%], [10.15°], [15.00°],
+      [20°], [24.30%], [10.53°], [18.33°],
+      [22°], [5.11%], [10.12°], [13.92°],
+      [25°], [Infeasible], [-], [-],
     ),
-    [15°], [61.23%], [10.15°], [15.00°],
-    [20°], [24.30%], [10.53°], [18.33°],
-    [22°], [5.11%], [10.12°], [13.92°],
-    [25°], [Infeasible], [-], [-],
-  )
+    caption: [Tube filter with $Q = I$, $R = 1$ and $N = 40$, for
+      several angle limits.]
+  ) <tube-angle-lim>
 
   Increasing the angle limit increases the 
   linearization error and therefore the steering 
@@ -279,20 +294,25 @@ forward to reduce the hitch angle before reversing again.
   We then fixed the angle limit at 20° and decreased 
   the weight of the lateral position error in $Q$.
 
-  #table(
-    columns: (1fr, 1fr, 1fr, 1fr),
-    align: center,
-    table.header(
-      [$Q$ diagonal],
-      [Remaining steering],
-      [Tightened hitch bound],
-      [Accepted angle],
+  #figure(
+    table(
+      columns: (1fr, 1fr, 1fr, 1fr),
+      align: center,
+      table.header(
+        [$Q$ diagonal],
+        [Remaining steering],
+        [Tightened hitch bound],
+        [Accepted angle],
+      ),
+      [(1, 1, 1)], [24.30%], [10.53°], [18.33°],
+      [(0.1, 1, 1)], [61.61%], [13.65°], [20.00°],
+      [(0.01, 1, 1)], [78.07%], [15.78°], [20.00°],
+      [(0.001, 1, 1)], [Infeasible], [-], [-],
     ),
-    [(1, 1, 1)], [24.30%], [10.53°], [18.33°],
-    [(0.1, 1, 1)], [61.61%], [13.65°], [20.00°],
-    [(0.01, 1, 1)], [78.07%], [15.78°], [20.00°],
-    [(0.001, 1, 1)], [Infeasible], [-], [-],
-  )
+    caption: [Tube filter with an angle limit of $20 degree$,
+      $R = 1$ and $N = 40$, for several weights on the lateral
+      position in $Q$.]
+  ) <tube-q>
 
   Reducing the weight on the lateral position error 
   leaves more steering capacity for the nominal 
@@ -480,7 +500,7 @@ forward to reduce the hitch angle before reversing again.
       [switching], [nonlinear], [safe], [0.00], [0], [1.364], [1.998], [35.48], [0.100], [17.61], [59.43],
     )],
     caption: [Benchmark of the three filters on the three
-      scripted drivers (`tsf_benchmark --filters linear tube nonlinear`).]
+      scripted drivers.]
   ) <benchmark-table>
 
   #figure(
