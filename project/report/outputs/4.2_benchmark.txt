@@ -1,0 +1,11 @@
+| Driver | Filter | Outcome | Distance (m) | Backup (m) | Failed solves | First failure: distance (m) / phi_i (deg) | Mean intervention / u_max | Max intervention / u_max | Max abs phi_i (deg) | Min wall margin (m) | Median solve (ms) | Max solve (ms) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| constant | linear | safe | 80.01 | 14.75 | 59 | 16.75 / 28.5 | 0.467 | 1.289 | 29.25 | 0.099 | 2.98 | 42.48 |
+| constant | tube | safe | 80.01 | 0.00 | 0 | - | 0.289 | 1.185 | 19.71 | 1.236 | 7.09 | 143.19 |
+| constant | nonlinear | safe | 80.01 | 0.00 | 0 | - | 0.490 | 1.267 | 32.44 | 0.098 | 17.66 | 49.06 |
+| weaving | linear | safe | 80.01 | 4.00 | 16 | 16.75 / 29.0 | 0.367 | 1.497 | 29.98 | 0.113 | 3.35 | 25.28 |
+| weaving | tube | safe | 80.01 | 0.00 | 0 | - | 0.345 | 1.329 | 19.92 | 0.516 | 7.32 | 16.77 |
+| weaving | nonlinear | safe | 80.01 | 0.00 | 0 | - | 0.497 | 1.513 | 35.12 | 0.100 | 17.74 | 66.63 |
+| switching | linear | safe | 80.01 | 0.00 | 0 | - | 0.741 | 1.998 | 29.98 | 0.119 | 5.19 | 8.16 |
+| switching | tube | safe | 80.01 | 0.00 | 0 | - | 0.980 | 1.883 | 19.92 | 0.426 | 12.33 | 18.50 |
+| switching | nonlinear | safe | 80.01 | 0.00 | 0 | - | 1.364 | 1.998 | 35.48 | 0.100 | 27.20 | 45.51 |

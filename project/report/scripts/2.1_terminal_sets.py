@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
-from pathlib import Path
+from common import OUT
 from tsf.model import Truck
 from tsf.filters import linear_setup, Tuning
 
@@ -36,10 +36,7 @@ for i, (label, Q) in enumerate(weights):
 
 plt.tight_layout()
 
-output = Path(__file__).parent / "plots"
-output.mkdir(exist_ok=True)
-
-plt.savefig(output / "linear_terminal_sets.pdf",
+plt.savefig(OUT / "2.1_terminal_sets.pdf",
             bbox_inches="tight")
 
 plt.show()

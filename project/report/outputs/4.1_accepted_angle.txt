@@ -1,0 +1,59 @@
+
+Q = I, angle_lim = 10 deg: largest phi in Xf = 10.00 deg
+  N = 10: 20.36 deg
+  N = 20: 24.76 deg
+  N = 30: 27.28 deg
+  N = 40: 29.88 deg
+  N = 60: 32.90 deg
+  N = 80: 32.26 deg
+
+Q = I, angle_lim = 15 deg: largest phi in Xf = 15.00 deg
+  N = 10: 20.36 deg
+  N = 20: 25.96 deg
+  N = 30: 27.92 deg
+  N = 40: 30.09 deg
+  N = 60: 33.81 deg
+  N = 80: 32.26 deg
+
+Q = I, angle_lim = 20 deg: largest phi in Xf = 20.00 deg
+  N = 10: 20.36 deg
+  N = 20: 25.52 deg
+  N = 30: 27.60 deg
+  N = 40: 29.85 deg
+  N = 60: 33.72 deg
+  N = 80: 32.26 deg
+Q = I, angle_lim = 25 deg: no terminal set
+Q = I, angle_lim = 30 deg: no terminal set
+
+Q = diag(1,100,100), angle_lim = 10 deg: largest phi in Xf = 10.00 deg
+  N = 10: 19.83 deg
+  N = 20: 27.42 deg
+  N = 30: 29.94 deg
+  N = 40: 32.14 deg
+  N = 60: 35.98 deg
+  N = 80: 37.47 deg
+
+Q = diag(1,100,100), angle_lim = 15 deg: largest phi in Xf = 15.00 deg
+  N = 10: 19.83 deg
+  N = 20: 27.42 deg
+  N = 30: 31.32 deg
+  N = 40: 33.22 deg
+  N = 60: 36.65 deg
+  N = 80: 37.38 deg
+
+Q = diag(1,100,100), angle_lim = 20 deg: largest phi in Xf = 20.00 deg
+  N = 10: 19.83 deg
+  N = 20: 27.42 deg
+  N = 30: 32.34 deg
+  N = 40: 34.13 deg
+  N = 60: 36.42 deg
+  N = 80: 37.12 deg
+
+Q = diag(1,100,100), angle_lim = 25 deg: largest phi in Xf = 21.88 deg
+  N = 10: 19.83 deg
+  N = 20: 27.42 deg
+  N = 30: 32.34 deg
+  N = 40: 33.90 deg
+  N = 60: 35.51 deg
+  N = 80: 36.65 deg
+Q = diag(1,100,100), angle_lim = 30 deg: no terminal set

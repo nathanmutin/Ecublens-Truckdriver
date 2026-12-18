@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from dataclasses import replace
+from common import OUT
 from tsf.model import Truck, linear_corners
 from tsf.filters import LinearFilter, default_tuning
 
@@ -51,4 +52,5 @@ for i, xfull in enumerate(states):
         ax.set_xlabel("Distance (m)")
 
 plt.tight_layout()
+plt.savefig(OUT / "linear_plan_check.png")
 plt.show()

@@ -1,0 +1,5 @@
+Linear filter (Part 2), reverse: 1.37e-02
+Linear filter (Part 2), forward: 1.11e-03
+Nonlinear filter, reverse: -7.28e-04
+Nonlinear filter, forward: -3.55e-04
+A set passes when the violation is <= 1e-7

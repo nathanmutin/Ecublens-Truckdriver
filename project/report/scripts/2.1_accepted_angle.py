@@ -1,9 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from common import OUT, log_to
 from tsf.model import Truck
 from tsf.filters import LinearFilter, Tuning
 
 p = Truck()
+log_to("2.1_accepted_angle.txt")
 
 
 def accepted_angle(flt):
@@ -53,5 +55,5 @@ plt.ylabel("Accepted hitch angle (deg)")
 plt.legend()
 plt.grid()
 plt.tight_layout()
-plt.savefig("linear_accepted_angle.pdf")
+plt.savefig(OUT / "2.1_accepted_angle.pdf")
 plt.show()

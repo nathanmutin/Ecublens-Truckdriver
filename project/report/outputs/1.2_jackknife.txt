@@ -1,0 +1,5 @@
+jackknife_angle: 45.05604156 deg
+
+| Hitch | Hitch angle phi at full lock (deg) | Largest abs(phi') left at the end of the runs (deg/m) |
+|---|---:|---:|
+| 1 | 45.056042 | 1.24e-09 |

@@ -1,0 +1,36 @@
+
+Q = I, angle_lim = 15 deg
+Steering capacity: 61.23%
+Tightened hitch bound: 10.15 deg
+Accepted hitch angle: 15.00 deg
+
+Q = I, angle_lim = 20 deg
+Steering capacity: 24.30%
+Tightened hitch bound: 10.53 deg
+Accepted hitch angle: 18.33 deg
+
+Q = I, angle_lim = 22 deg
+Steering capacity: 5.11%
+Tightened hitch bound: 10.12 deg
+Accepted hitch angle: 13.92 deg
+
+Q = I, angle_lim = 25 deg
+Empty tightened constraints
+
+Q = diag(1, 1, 1), angle_lim = 20 deg
+Steering capacity: 24.30%
+Tightened hitch bound: 10.53 deg
+Accepted hitch angle: 18.33 deg
+
+Q = diag(0.1, 1, 1), angle_lim = 20 deg
+Steering capacity: 61.61%
+Tightened hitch bound: 13.65 deg
+Accepted hitch angle: 20.00 deg
+
+Q = diag(0.01, 1, 1), angle_lim = 20 deg
+Steering capacity: 78.07%
+Tightened hitch bound: 15.78 deg
+Accepted hitch angle: 20.00 deg
+
+Q = diag(0.001, 1, 1), angle_lim = 20 deg
+Empty tightened constraints

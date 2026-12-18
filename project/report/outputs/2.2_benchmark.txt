@@ -1,0 +1,8 @@
+| Driver | Filter | Outcome | Distance (m) | Backup (m) | Failed solves | First failure: distance (m) / phi_i (deg) | Mean intervention / u_max | Max intervention / u_max | Max abs phi_i (deg) | Min wall margin (m) | Median solve (ms) | Max solve (ms) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| constant | off | crash (jackknife) | 8.19 | 0.00 | 0 | - | 0.000 | 0.000 | 60.39 | 1.636 | - | - |
+| constant | linear | safe | 80.01 | 14.75 | 59 | 16.75 / 28.5 | 0.467 | 1.289 | 29.25 | 0.099 | 3.01 | 42.79 |
+| weaving | off | crash (jackknife) | 8.04 | 0.00 | 0 | - | 0.000 | 0.000 | 60.07 | 1.790 | - | - |
+| weaving | linear | safe | 80.01 | 4.00 | 16 | 16.75 / 29.0 | 0.367 | 1.497 | 29.98 | 0.113 | 3.11 | 20.11 |
+| switching | off | crash (jackknife) | 4.08 | 0.00 | 0 | - | 0.000 | 0.000 | 60.42 | 2.526 | - | - |
+| switching | linear | safe | 80.01 | 0.00 | 0 | - | 0.741 | 1.998 | 29.98 | 0.119 | 2.99 | 6.51 |

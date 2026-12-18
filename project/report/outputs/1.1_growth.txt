@@ -1,0 +1,6 @@
+Linear model: -0.2222 1/m forward, +0.2222 1/m in reverse
+
+| Direction | Measured rate of the hitch angle (1/m) |
+|---|---:|
+| forward | -0.2222 |
+| reverse | +0.2221 |

@@ -1,0 +1,9 @@
+Plan from 36.55 deg: 97% of the steps at full lock
+
+phi_0 (deg) | distance (m) | theta (deg) | p_y (m) | max corner (m)
+30 | 5.25 | -8.3 | 0.64 | 4.99
+34 | 7.00 | -15.0 | 1.45 | 5.43
+36 | 8.00 | -20.4 | 2.11 | 5.65
+38 | 9.25 | -27.8 | 3.11 | 5.85
+40 | 11.00 | -38.3 | 4.74 | 7.59
+Corner limit: 12 / 2 - 0.1 = 5.90 m
